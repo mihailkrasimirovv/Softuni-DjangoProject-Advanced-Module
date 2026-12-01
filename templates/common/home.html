@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+
+{% block title %}Home{% endblock %}
+
+{% block content %}
+    <section class="hero mb-4 text-center">
+        <h1 class="display-5 fw-bold">Find a trail. Find company.</h1>
+        <p class="lead">Share hiking trails, plan group hikes and tell others how it went.</p>
+
+        <a href="{% url 'about' %}" class="btn btn-light btn-lg me-2">Learn more</a>
+    </section>
+
+    <section class="row text-center mb-4">
+        <div class="col">
+            <div class="stat-number">{{ user_count }}</div>
+            <div class="text-muted">member{{ user_count|pluralize }}</div>
+        </div>
+    </section>
+
+{% endblock %}

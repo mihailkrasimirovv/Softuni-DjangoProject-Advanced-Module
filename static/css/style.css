@@ -1,0 +1,33 @@
+/* Малко собствени стилове върху Bootstrap */
+
+.hero {
+    background: linear-gradient(135deg, #198754, #0f5132);
+    color: white;
+    border-radius: 0.75rem;
+    padding: 3rem 2rem;
+}
+
+.trail-photo {
+    height: 180px;
+    object-fit: cover;
+}
+
+.trail-photo-large {
+    width: 100%;
+    max-height: 380px;
+    object-fit: cover;
+    border-radius: 0.5rem;
+}
+
+.avatar {
+    width: 120px;
+    height: 120px;
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+.stat-number {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #198754;
+}
