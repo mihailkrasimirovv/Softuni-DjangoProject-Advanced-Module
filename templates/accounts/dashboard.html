@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+
+{% block title %}My page{% endblock %}
+
+{% block content %}
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+        <h1 class="h3 mb-0">Hello, {{ user.display_name }}!</h1>
+        <div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-12">
+            <p class="text-muted">
+                Your account is ready. <a href="{% url 'profile-detail' user.pk %}">View your profile</a>.
+            </p>
+        </div>
+    </div>
+{% endblock %}

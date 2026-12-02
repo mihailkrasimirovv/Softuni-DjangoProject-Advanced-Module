@@ -13,6 +13,31 @@
                 <li class="nav-item"><a class="nav-link" href="{% url 'about' %}">About</a></li>
             </ul>
 
+            <ul class="navbar-nav align-items-lg-center">
+                {% if user.is_authenticated %}
+                    {# Връзки само за влезли потребители #}
+                    <li class="nav-item"><a class="nav-link" href="{% url 'dashboard' %}">My page</a></li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'profile-detail' user.pk %}">{{ user.username }}</a>
+                    </li>
+                    {% if user.is_staff %}
+                        <li class="nav-item"><a class="nav-link" href="{% url 'admin:index' %}">Admin</a></li>
+                    {% endif %}
+                    <li class="nav-item">
+                        {# Изходът е с POST заявка, затова е форма, а не връзка #}
+                        <form method="post" action="{% url 'logout' %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-outline-light ms-lg-2">Log out</button>
+                        </form>
+                    </li>
+                {% else %}
+                    {# Връзки само за анонимни посетители #}
+                    <li class="nav-item"><a class="nav-link" href="{% url 'login' %}">Log in</a></li>
+                    <li class="nav-item">
+                        <a class="btn btn-sm btn-light ms-lg-2" href="{% url 'register' %}">Register</a>
+                    </li>
+                {% endif %}
+            </ul>
         </div>
     </div>
 </nav>

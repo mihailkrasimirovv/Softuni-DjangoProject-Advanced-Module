@@ -9,6 +9,7 @@ trails, plan hikes, join other people's hikes and write reviews.
 Ready so far:
 
 - project setup, home and about pages, custom user model
+- registration, login, logout, profiles and user groups
 
 ## Setup
 
