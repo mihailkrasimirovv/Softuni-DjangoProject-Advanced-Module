@@ -28,6 +28,15 @@
             <h2 class="h5">About</h2>
             <p>{{ profile.bio|default:"This member has not written anything yet."|linebreaksbr }}</p>
 
+            <h2 class="h5 mt-4">Trails added ({{ profile.trails.count }})</h2>
+            <ul>
+                {% for trail in profile.trails.all %}
+                    <li><a href="{{ trail.get_absolute_url }}">{{ trail.name }}</a></li>
+                {% empty %}
+                    <li class="text-muted">No trails yet.</li>
+                {% endfor %}
+            </ul>
+
         </div>
     </div>
 {% endblock %}

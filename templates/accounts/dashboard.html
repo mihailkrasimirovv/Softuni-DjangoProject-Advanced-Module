@@ -6,14 +6,24 @@
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
         <h1 class="h3 mb-0">Hello, {{ user.display_name }}!</h1>
         <div>
+            <a href="{% url 'trail-create' %}" class="btn btn-success btn-sm">Add a trail</a>
         </div>
     </div>
 
     <div class="row g-4">
-        <div class="col-12">
-            <p class="text-muted">
-                Your account is ready. <a href="{% url 'profile-detail' user.pk %}">View your profile</a>.
-            </p>
+        <div class="col-lg-4">
+            <h2 class="h5">My trails ({{ my_trails|length }})</h2>
+            <div class="list-group">
+                {% for trail in my_trails %}
+                    <a href="{{ trail.get_absolute_url }}" class="list-group-item list-group-item-action">
+                        <strong>{{ trail.name }}</strong><br>
+                        <small class="text-muted">{{ trail.region }} · {{ trail.length_km }} km</small>
+                    </a>
+                {% empty %}
+                    <p class="text-muted">You have not added any trails yet.</p>
+                {% endfor %}
+            </div>
         </div>
+
     </div>
 {% endblock %}

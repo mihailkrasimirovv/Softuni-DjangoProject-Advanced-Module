@@ -7,7 +7,7 @@
         <h1 class="display-5 fw-bold">Find a trail. Find company.</h1>
         <p class="lead">Share hiking trails, plan group hikes and tell others how it went.</p>
 
-        <a href="{% url 'about' %}" class="btn btn-light btn-lg me-2">Learn more</a>
+        <a href="{% url 'trail-list' %}" class="btn btn-light btn-lg me-2">Browse trails</a>
         {% if user.is_authenticated %}
             <a href="{% url 'dashboard' %}" class="btn btn-outline-light btn-lg">My page</a>
         {% else %}
@@ -17,8 +17,23 @@
 
     <section class="row text-center mb-4">
         <div class="col">
+            <div class="stat-number">{{ trail_count }}</div>
+            <div class="text-muted">trail{{ trail_count|pluralize }}</div>
+        </div>
+        <div class="col">
             <div class="stat-number">{{ user_count }}</div>
             <div class="text-muted">member{{ user_count|pluralize }}</div>
+        </div>
+    </section>
+
+    <section class="mb-4">
+        <h2 class="h4">Latest trails</h2>
+        <div class="row g-3">
+            {% for trail in latest_trails %}
+                <div class="col-md-4">{% include 'partials/trail_card.html' %}</div>
+            {% empty %}
+                <p class="text-muted">No trails yet. Be the first to <a href="{% url 'trail-create' %}">add one</a>.</p>
+            {% endfor %}
         </div>
     </section>
 

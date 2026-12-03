@@ -8,6 +8,8 @@
             <h1 class="h3 text-danger">Delete your account?</h1>
             <p>
                 You are about to delete the account <strong>{{ user.username }}</strong>.
+                This will also delete your {{ user.trails.count }} trail{{ user.trails.count|pluralize }},
+                your hikes and your reviews.
                 This cannot be undone.
             </p>
 

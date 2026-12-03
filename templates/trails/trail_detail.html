@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% load static trail_tags %}
+
+{% block title %}{{ trail.name }}{% endblock %}
+
+{% block content %}
+    <div class="row g-4">
+        <div class="col-lg-8">
+            {% if trail.photo %}
+                <img src="{{ trail.photo.url }}" class="trail-photo-large mb-3" alt="{{ trail.name }}">
+            {% else %}
+                <img src="{% static 'img/no-photo.svg' %}" class="trail-photo-large mb-3" alt="No photo">
+            {% endif %}
+
+            <h1 class="h3">{{ trail.name }}</h1>
+            <p>
+                <span class="badge text-bg-{{ trail.difficulty|difficulty_color }}">{{ trail.get_difficulty_display }}</span>
+                {% for tag in trail.tags.all %}
+                    <a href="{% url 'trail-list' %}?tag={{ tag.pk }}" class="badge text-bg-light text-decoration-none">
+                        #{{ tag.name|lower }}
+                    </a>
+                {% endfor %}
+            </p>
+            <p>{{ trail.description|linebreaksbr }}</p>
+
+            {% if can_edit %}
+                <a href="{% url 'trail-update' trail.pk %}" class="btn btn-outline-success btn-sm">Edit</a>
+            {% endif %}
+            {% if can_delete %}
+                <a href="{% url 'trail-delete' trail.pk %}" class="btn btn-outline-danger btn-sm">Delete</a>
+            {% endif %}
+        </div>
+
+        <div class="col-lg-4">
+            <ul class="list-group mb-3">
+                <li class="list-group-item d-flex justify-content-between">
+                    <span>Region</span> <strong>{{ trail.region }}</strong>
+                </li>
+                <li class="list-group-item d-flex justify-content-between">
+                    <span>Length</span> <strong>{{ trail.length_km }} km</strong>
+                </li>
+                <li class="list-group-item d-flex justify-content-between">
+                    <span>Elevation gain</span> <strong>{{ trail.elevation_gain_m }} m</strong>
+                </li>
+                <li class="list-group-item d-flex justify-content-between">
+                    <span>Added by</span>
+                    {% if user.is_authenticated %}
+                        <a href="{{ trail.owner.get_absolute_url }}">{{ trail.owner.username }}</a>
+                    {% else %}
+                        <strong>{{ trail.owner.username }}</strong>
+                    {% endif %}
+                </li>
+                <li class="list-group-item d-flex justify-content-between">
+                    <span>Added on</span> <strong>{{ trail.created_at|date:"d M Y" }}</strong>
+                </li>
+            </ul>
+
+        </div>
+    </div>
+
+{% endblock %}

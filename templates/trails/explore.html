@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{% block title %}Explore{% endblock %}
+
+{% block content %}
+    <h1 class="h3 mb-3">Explore by region or tag</h1>
+
+    <div class="row g-4">
+        <div class="col-md-6">
+            <h2 class="h5">Regions</h2>
+            <div class="list-group">
+                {% for region in regions %}
+                    <a href="{% url 'trail-list' %}?region={{ region.pk }}"
+                       class="list-group-item list-group-item-action d-flex justify-content-between">
+                        {{ region.name }}
+                        <span class="badge text-bg-success">{{ region.trail_count }}</span>
+                    </a>
+                {% empty %}
+                    <p class="text-muted">No regions yet.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <h2 class="h5">Tags</h2>
+            {% for tag in tags %}
+                <a href="{% url 'trail-list' %}?tag={{ tag.pk }}" class="btn btn-outline-success btn-sm mb-2">
+                    #{{ tag.name|lower }} <span class="badge text-bg-success">{{ tag.trail_count }}</span>
+                </a>
+            {% empty %}
+                <p class="text-muted">No tags yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+{% endblock %}

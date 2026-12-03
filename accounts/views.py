@@ -39,6 +39,14 @@ class DashboardView(LoginRequiredMixin, TemplateView):
 
     template_name = 'accounts/dashboard.html'
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        user = self.request.user
+
+        context['my_trails'] = user.trails.all()
+
+        return context
+
 
 class ProfileDetailView(LoginRequiredMixin, DetailView):
     """Профил на потребител (вижда се само от влезли потребители)."""

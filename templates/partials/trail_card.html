@@ -1,0 +1,23 @@
+{% load static trail_tags %}
+{# Карта на един маршрут. Очаква променлива "trail". #}
+<div class="card h-100 shadow-sm">
+    {% if trail.photo %}
+        <img src="{{ trail.photo.url }}" class="card-img-top trail-photo" alt="{{ trail.name }}">
+    {% else %}
+        <img src="{% static 'img/no-photo.svg' %}" class="card-img-top trail-photo" alt="No photo">
+    {% endif %}
+
+    <div class="card-body">
+        <h5 class="card-title">{{ trail.name }}</h5>
+        <p class="mb-2">
+            <span class="badge text-bg-{{ trail.difficulty|difficulty_color }}">{{ trail.get_difficulty_display }}</span>
+            <span class="badge text-bg-light">{{ trail.region }}</span>
+            <span class="badge text-bg-light">{{ trail.length_km }} km</span>
+        </p>
+        <p class="card-text text-muted">{{ trail.description|truncatewords:18 }}</p>
+    </div>
+
+    <div class="card-footer d-flex justify-content-between align-items-center">
+        <a href="{{ trail.get_absolute_url }}" class="btn btn-sm btn-success">Details</a>
+    </div>
+</div>

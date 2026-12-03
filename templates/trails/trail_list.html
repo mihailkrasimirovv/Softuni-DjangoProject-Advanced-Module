@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+
+{% block title %}Trails{% endblock %}
+
+{% block content %}
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h3 mb-0">Trails</h1>
+        {% if user.is_authenticated %}
+            <a href="{% url 'trail-create' %}" class="btn btn-success">Add a trail</a>
+        {% endif %}
+    </div>
+
+    {# Форма за търсене, филтриране и подреждане (изпраща се с GET) #}
+    <form method="get" class="row g-2 mb-4">
+        <div class="col-md-3">{{ filter_form.search }}</div>
+        <div class="col-md-2">{{ filter_form.region }}</div>
+        <div class="col-md-2">{{ filter_form.difficulty }}</div>
+        <div class="col-md-2">{{ filter_form.tag }}</div>
+        <div class="col-md-2">{{ filter_form.sort }}</div>
+        <div class="col-md-1 d-grid">
+            <button type="submit" class="btn btn-outline-success">Go</button>
+        </div>
+    </form>
+
+    <p class="text-muted">
+        {{ page_obj.paginator.count }} trail{{ page_obj.paginator.count|pluralize }} found.
+        {% if request.GET %}<a href="{% url 'trail-list' %}">Clear filters</a>{% endif %}
+    </p>
+
+    <div class="row g-3 mb-4">
+        {% for trail in trails %}
+            <div class="col-md-6 col-lg-4">{% include 'partials/trail_card.html' %}</div>
+        {% empty %}
+            <p class="text-muted">No trails match your search.</p>
+        {% endfor %}
+    </div>
+
+    {% include 'partials/pagination.html' %}
+{% endblock %}
