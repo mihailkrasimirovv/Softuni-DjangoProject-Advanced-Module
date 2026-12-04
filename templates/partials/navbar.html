@@ -12,6 +12,7 @@
             <ul class="navbar-nav me-auto">
                 <li class="nav-item"><a class="nav-link" href="{% url 'trail-list' %}">Trails</a></li>
                 <li class="nav-item"><a class="nav-link" href="{% url 'explore' %}">Explore</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'hike-list' %}">Hikes</a></li>
                 <li class="nav-item"><a class="nav-link" href="{% url 'about' %}">About</a></li>
             </ul>
 
@@ -19,6 +20,7 @@
                 {% if user.is_authenticated %}
                     {# Връзки само за влезли потребители #}
                     <li class="nav-item"><a class="nav-link" href="{% url 'trail-create' %}">+ Trail</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'hike-create' %}">+ Hike</a></li>
                     <li class="nav-item"><a class="nav-link" href="{% url 'dashboard' %}">My page</a></li>
                     <li class="nav-item">
                         <a class="nav-link" href="{% url 'profile-detail' user.pk %}">{{ user.username }}</a>

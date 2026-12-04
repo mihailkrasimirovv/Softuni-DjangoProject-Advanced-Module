@@ -1,0 +1,16 @@
+{# Един ред от списък с преходи. Очаква променлива "hike". #}
+<a href="{{ hike.get_absolute_url }}"
+   class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+    <span>
+        <strong>{{ hike.title }}</strong><br>
+        <small class="text-muted">{{ hike.trail }} · {{ hike.start_time|date:"D, d M Y, H:i" }}</small>
+    </span>
+
+    {% if hike.is_past %}
+        <span class="badge text-bg-secondary">Finished</span>
+    {% elif hike.is_full %}
+        <span class="badge text-bg-danger">Full</span>
+    {% else %}
+        <span class="badge text-bg-success">{{ hike.free_spots }} spot{{ hike.free_spots|pluralize }} left</span>
+    {% endif %}
+</a>

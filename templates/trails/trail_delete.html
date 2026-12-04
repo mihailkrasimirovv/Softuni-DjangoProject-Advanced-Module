@@ -8,6 +8,8 @@
             <h1 class="h3 text-danger">Delete this trail?</h1>
             <p>
                 You are about to delete <strong>{{ trail.name }}</strong>.
+                Its {{ trail.hikes.count }} hike{{ trail.hikes.count|pluralize }}
+                will be deleted too.
                 This cannot be undone.
             </p>
 

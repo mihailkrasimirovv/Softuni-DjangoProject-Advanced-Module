@@ -5,6 +5,7 @@ from django.contrib.auth.views import LoginView
 from django.contrib.messages.views import SuccessMessageMixin
 from django.shortcuts import redirect
 from django.urls import reverse_lazy
+from django.utils import timezone
 from django.views.generic import CreateView, DeleteView, DetailView, TemplateView, UpdateView
 
 from accounts.forms import LoginForm, ProfileEditForm, RegisterForm
@@ -43,7 +44,13 @@ class DashboardView(LoginRequiredMixin, TemplateView):
         context = super().get_context_data(**kwargs)
         user = self.request.user
 
+        # предстоящите преходи, за които съм се записал (без тези, които организирам)
+        joined_hikes = user.joined_hikes.filter(start_time__gte=timezone.now())
+        joined_hikes = joined_hikes.exclude(organizer=user)
+
         context['my_trails'] = user.trails.all()
+        context['organized_hikes'] = user.organized_hikes.all()
+        context['joined_hikes'] = joined_hikes
 
         return context
 

@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ hike.title }}{% endblock %}
+
+{% block content %}
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <h1 class="h3">{{ hike.title }}</h1>
+
+            <ul class="list-group mb-3">
+                <li class="list-group-item d-flex justify-content-between">
+                    <span>Trail</span>
+                    <a href="{{ hike.trail.get_absolute_url }}">{{ hike.trail.name }}</a>
+                </li>
+                <li class="list-group-item d-flex justify-content-between">
+                    <span>When</span> <strong>{{ hike.start_time|date:"l, d F Y, H:i" }}</strong>
+                </li>
+                <li class="list-group-item d-flex justify-content-between">
+                    <span>Meeting point</span> <strong>{{ hike.meeting_point }}</strong>
+                </li>
+                <li class="list-group-item d-flex justify-content-between">
+                    <span>Organizer</span> <strong>{{ hike.organizer.username }}</strong>
+                </li>
+                <li class="list-group-item d-flex justify-content-between">
+                    <span>Free spots</span>
+                    <strong>{{ hike.free_spots }} of {{ hike.max_participants }}</strong>
+                </li>
+            </ul>
+
+            {% if hike.notes %}
+                <h2 class="h5">Notes</h2>
+                <p>{{ hike.notes|linebreaksbr }}</p>
+            {% endif %}
+
+            {# Бутони за записване / отписване #}
+            {% if hike.is_past %}
+                <div class="alert alert-secondary">This hike has already taken place.</div>
+            {% elif not user.is_authenticated %}
+                <a href="{% url 'login' %}?next={{ request.path }}" class="btn btn-success">Log in to join</a>
+            {% elif user == hike.organizer %}
+                <div class="alert alert-success">You are organizing this hike.</div>
+            {% elif has_joined %}
+                <form method="post" action="{% url 'hike-leave' hike.pk %}" class="d-inline">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline-danger">Leave the hike</button>
+                </form>
+            {% elif hike.is_full %}
+                <div class="alert alert-warning">This hike is full.</div>
+            {% else %}
+                <form method="post" action="{% url 'hike-join' hike.pk %}" class="d-inline">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-success">Join the hike</button>
+                </form>
+            {% endif %}
+
+            {% if can_edit %}
+                <a href="{% url 'hike-update' hike.pk %}" class="btn btn-outline-success">Edit</a>
+            {% endif %}
+            {% if can_delete %}
+                <a href="{% url 'hike-delete' hike.pk %}" class="btn btn-outline-danger">Delete</a>
+            {% endif %}
+        </div>
+
+        <div class="col-lg-5">
+            <h2 class="h5">Participants ({{ participants|length }})</h2>
+            <ul class="list-group">
+                {% for participant in participants %}
+                    <li class="list-group-item">
+                        {% if user.is_authenticated %}
+                            <a href="{{ participant.get_absolute_url }}">{{ participant.username }}</a>
+                        {% else %}
+                            {{ participant.username }}
+                        {% endif %}
+                        {% if participant == hike.organizer %}
+                            <span class="badge text-bg-success">organizer</span>
+                        {% endif %}
+                    </li>
+                {% empty %}
+                    <li class="list-group-item text-muted">Nobody has joined yet.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+{% endblock %}

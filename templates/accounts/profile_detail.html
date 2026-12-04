@@ -37,6 +37,17 @@
                 {% endfor %}
             </ul>
 
+            <h2 class="h5 mt-4">Hikes organized ({{ profile.organized_hikes.count }})</h2>
+            <ul>
+                {% for hike in profile.organized_hikes.all %}
+                    <li>
+                        <a href="{{ hike.get_absolute_url }}">{{ hike.title }}</a>
+                        <small class="text-muted">– {{ hike.start_time|date:"d M Y" }}</small>
+                    </li>
+                {% empty %}
+                    <li class="text-muted">No hikes yet.</li>
+                {% endfor %}
+            </ul>
         </div>
     </div>
 {% endblock %}

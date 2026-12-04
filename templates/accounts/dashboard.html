@@ -7,6 +7,7 @@
         <h1 class="h3 mb-0">Hello, {{ user.display_name }}!</h1>
         <div>
             <a href="{% url 'trail-create' %}" class="btn btn-success btn-sm">Add a trail</a>
+            <a href="{% url 'hike-create' %}" class="btn btn-outline-success btn-sm">Plan a hike</a>
         </div>
     </div>
 
@@ -25,5 +26,28 @@
             </div>
         </div>
 
+        <div class="col-lg-4">
+            <h2 class="h5">Hikes I organize ({{ organized_hikes|length }})</h2>
+            <div class="list-group">
+                {% for hike in organized_hikes %}
+                    {% include 'partials/hike_row.html' %}
+                {% empty %}
+                    <p class="text-muted">You have not planned any hikes yet.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <h2 class="h5">Hikes I joined ({{ joined_hikes|length }})</h2>
+            <div class="list-group">
+                {% for hike in joined_hikes %}
+                    {% include 'partials/hike_row.html' %}
+                {% empty %}
+                    <p class="text-muted">
+                        No upcoming hikes. <a href="{% url 'hike-list' %}">Find one to join</a>.
+                    </p>
+                {% endfor %}
+            </div>
+        </div>
     </div>
 {% endblock %}

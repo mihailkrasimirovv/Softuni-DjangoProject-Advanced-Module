@@ -55,6 +55,19 @@
                 </li>
             </ul>
 
+            <h2 class="h5">Upcoming hikes here</h2>
+            <div class="list-group mb-2">
+                {% for hike in upcoming_hikes %}
+                    {% include 'partials/hike_row.html' %}
+                {% empty %}
+                    <p class="text-muted">No hikes are planned on this trail.</p>
+                {% endfor %}
+            </div>
+            {% if user.is_authenticated %}
+                <a href="{% url 'hike-create' %}?trail={{ trail.pk }}" class="btn btn-success btn-sm">
+                    Plan a hike here
+                </a>
+            {% endif %}
         </div>
     </div>
 

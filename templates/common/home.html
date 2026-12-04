@@ -9,7 +9,7 @@
 
         <a href="{% url 'trail-list' %}" class="btn btn-light btn-lg me-2">Browse trails</a>
         {% if user.is_authenticated %}
-            <a href="{% url 'dashboard' %}" class="btn btn-outline-light btn-lg">My page</a>
+            <a href="{% url 'hike-create' %}" class="btn btn-outline-light btn-lg">Plan a hike</a>
         {% else %}
             <a href="{% url 'register' %}" class="btn btn-outline-light btn-lg">Join now</a>
         {% endif %}
@@ -19,6 +19,10 @@
         <div class="col">
             <div class="stat-number">{{ trail_count }}</div>
             <div class="text-muted">trail{{ trail_count|pluralize }}</div>
+        </div>
+        <div class="col">
+            <div class="stat-number">{{ hike_count }}</div>
+            <div class="text-muted">hike{{ hike_count|pluralize }}</div>
         </div>
         <div class="col">
             <div class="stat-number">{{ user_count }}</div>
@@ -37,4 +41,14 @@
         </div>
     </section>
 
+    <section>
+        <h2 class="h4">Upcoming hikes</h2>
+        <div class="list-group">
+            {% for hike in upcoming_hikes %}
+                {% include 'partials/hike_row.html' %}
+            {% empty %}
+                <p class="text-muted">No hikes are planned at the moment.</p>
+            {% endfor %}
+        </div>
+    </section>
 {% endblock %}

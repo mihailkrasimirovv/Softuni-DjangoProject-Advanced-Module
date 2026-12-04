@@ -2,6 +2,7 @@ from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.contrib.messages.views import SuccessMessageMixin
 from django.db.models import Count
 from django.urls import reverse_lazy
+from django.utils import timezone
 from django.views.generic import (
     CreateView, DeleteView, DetailView, ListView, TemplateView, UpdateView,
 )
@@ -84,6 +85,8 @@ class TrailDetailView(DetailView):
         context = super().get_context_data(**kwargs)
         trail = self.object
         user = self.request.user
+
+        context['upcoming_hikes'] = trail.hikes.filter(start_time__gte=timezone.now())
 
         # Кои бутони да се покажат в шаблона
         context['can_edit'] = user == trail.owner or user.has_perm('trails.change_trail')
