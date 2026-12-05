@@ -18,6 +18,11 @@
     </div>
 
     <div class="card-footer d-flex justify-content-between align-items-center">
+        {% with rating=trail.average_rating %}
+            <span class="text-warning" title="Average rating">
+                {% if rating %}{{ rating|stars }}{% else %}<span class="text-muted small">No reviews yet</span>{% endif %}
+            </span>
+        {% endwith %}
         <a href="{{ trail.get_absolute_url }}" class="btn btn-sm btn-success">Details</a>
     </div>
 </div>

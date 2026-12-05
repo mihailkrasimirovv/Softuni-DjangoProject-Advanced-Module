@@ -3,6 +3,7 @@ from decimal import Decimal
 from django.conf import settings
 from django.core.validators import MinLengthValidator, MinValueValidator
 from django.db import models
+from django.db.models import Avg
 from django.urls import reverse
 
 from common.validators import validate_capitalized, validate_image_size
@@ -78,3 +79,7 @@ class Trail(models.Model):
 
     def get_absolute_url(self):
         return reverse('trail-detail', kwargs={'pk': self.pk})
+
+    def average_rating(self):
+        """Средна оценка от ревютата или None, ако няма ревюта."""
+        return self.reviews.aggregate(average=Avg('rating'))['average']

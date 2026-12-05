@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% load trail_tags %}
+
+{% block title %}My reviews{% endblock %}
+
+{% block content %}
+    <h1 class="h3 mb-3">My reviews</h1>
+
+    {% for review in reviews %}
+        <div class="card mb-2">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <a href="{{ review.trail.get_absolute_url }}" class="fw-bold">{{ review.trail.name }}</a>
+                    <small class="text-muted">{{ review.created_at|date:"d M Y" }}</small>
+                </div>
+                <div class="text-warning">{{ review.rating|stars }}</div>
+                <p class="mb-1">{{ review.text|truncatewords:40 }}</p>
+
+                <a href="{% url 'review-update' review.pk %}" class="small">Edit</a>
+                <a href="{% url 'review-delete' review.pk %}" class="small text-danger ms-2">Delete</a>
+            </div>
+        </div>
+    {% empty %}
+        <p class="text-muted">
+            You have not written any reviews yet.
+            <a href="{% url 'trail-list' %}">Pick a trail</a> and share your opinion.
+        </p>
+    {% endfor %}
+
+    {% include 'partials/pagination.html' %}
+{% endblock %}

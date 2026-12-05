@@ -51,6 +51,7 @@ class DashboardView(LoginRequiredMixin, TemplateView):
         context['my_trails'] = user.trails.all()
         context['organized_hikes'] = user.organized_hikes.all()
         context['joined_hikes'] = joined_hikes
+        context['review_count'] = user.reviews.count()
 
         return context
 

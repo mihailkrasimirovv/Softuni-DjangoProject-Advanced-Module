@@ -1,6 +1,6 @@
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.contrib.messages.views import SuccessMessageMixin
-from django.db.models import Count
+from django.db.models import Avg, Count, F
 from django.urls import reverse_lazy
 from django.utils import timezone
 from django.views.generic import (
@@ -20,7 +20,8 @@ class TrailListView(ListView):
     paginate_by = 6
 
     def get_queryset(self):
-        trails = Trail.objects.all()
+        # avg_rating е средната оценка от ревютата – трябва ни за подреждането
+        trails = Trail.objects.annotate(avg_rating=Avg('reviews__rating'))
 
         form = TrailFilterForm(self.request.GET)
 
@@ -51,6 +52,9 @@ class TrailListView(ListView):
             trails = trails.order_by('length_km')
         elif sort == 'longest':
             trails = trails.order_by('-length_km')
+        elif sort == 'rating':
+            # най-високата оценка първа, маршрутите без оценка – накрая
+            trails = trails.order_by(F('avg_rating').desc(nulls_last=True), 'name')
         else:
             trails = trails.order_by('-created_at')
 
@@ -86,11 +90,17 @@ class TrailDetailView(DetailView):
         trail = self.object
         user = self.request.user
 
+        context['reviews'] = trail.reviews.all()
         context['upcoming_hikes'] = trail.hikes.filter(start_time__gte=timezone.now())
 
         # Кои бутони да се покажат в шаблона
         context['can_edit'] = user == trail.owner or user.has_perm('trails.change_trail')
         context['can_delete'] = user == trail.owner or user.has_perm('trails.delete_trail')
+
+        if user.is_authenticated:
+            context['already_reviewed'] = trail.reviews.filter(author=user).exists()
+        else:
+            context['already_reviewed'] = False
 
         return context
 

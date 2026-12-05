@@ -12,6 +12,7 @@ Ready so far:
 - registration, login, logout, profiles and user groups
 - trails with search, filters and sorting
 - group hikes with joining and leaving
+- trail reviews and ratings
 
 ## Setup
 

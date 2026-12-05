@@ -72,6 +72,7 @@ class TrailFilterForm(BootstrapFormMixin, forms.Form):
         ('name', 'Name (A–Z)'),
         ('shortest', 'Shortest first'),
         ('longest', 'Longest first'),
+        ('rating', 'Best rated'),
     ]
 
     search = forms.CharField(

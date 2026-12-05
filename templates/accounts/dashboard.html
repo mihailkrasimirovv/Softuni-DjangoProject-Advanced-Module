@@ -8,6 +8,9 @@
         <div>
             <a href="{% url 'trail-create' %}" class="btn btn-success btn-sm">Add a trail</a>
             <a href="{% url 'hike-create' %}" class="btn btn-outline-success btn-sm">Plan a hike</a>
+            <a href="{% url 'my-reviews' %}" class="btn btn-outline-secondary btn-sm">
+                My reviews ({{ review_count }})
+            </a>
         </div>
     </div>
 
