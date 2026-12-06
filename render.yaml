@@ -18,12 +18,13 @@ services:
     runtime: python
     plan: free
     buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput
-    # The free plan has no separate background worker, so the Celery worker
-    # (with the beat scheduler) runs next to the web server in the same service.
+    # The free plan has no separate background worker, so the Celery worker and
+    # the beat scheduler run next to the web server in the same service.
     startCommand: >-
       python manage.py migrate --noinput &&
       (python manage.py createsuperuser --noinput || true) &&
-      (celery -A trailmates worker --beat --pool=solo --loglevel=info &
+      (celery -A trailmates worker --pool=solo --loglevel=info &
+      celery -A trailmates beat --loglevel=info --schedule /tmp/celerybeat-schedule &
       gunicorn trailmates.wsgi --bind 0.0.0.0:$PORT)
     envVars:
       - key: PYTHON_VERSION
