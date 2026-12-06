@@ -6,8 +6,10 @@
 """
 
 import os
+import sys
 from pathlib import Path
 
+from celery.schedules import crontab
 from django.core.management.utils import get_random_secret_key
 from dotenv import load_dotenv
 
@@ -31,6 +33,24 @@ CSRF_TRUSTED_ORIGINS = []
 if os.environ.get('CSRF_TRUSTED_ORIGINS'):
     CSRF_TRUSTED_ORIGINS = os.environ.get('CSRF_TRUSTED_ORIGINS').split(',')
 
+# Render задава автоматично адреса на сайта в тази променлива
+RENDER_EXTERNAL_HOSTNAME = os.environ.get('RENDER_EXTERNAL_HOSTNAME')
+if RENDER_EXTERNAL_HOSTNAME:
+    ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
+    CSRF_TRUSTED_ORIGINS.append(f'https://{RENDER_EXTERNAL_HOSTNAME}')
+
+# Включва се само когато сайтът е качен зад HTTPS (USE_HTTPS=True)
+USE_HTTPS = os.environ.get('USE_HTTPS', 'False') == 'True'
+if USE_HTTPS:
+    # платформата приема HTTPS заявките и ги предава на приложението по HTTP
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    SECURE_SSL_REDIRECT = True
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = 60 * 60 * 24 * 30  # 30 дни
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+    SECURE_HSTS_PRELOAD = True
+
 
 # --- Приложения ------------------------------------------------------------
 
@@ -42,11 +62,14 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
 
+    'rest_framework',
+
     'common',
     'accounts',
     'trails',
     'hikes',
     'reviews',
+    'api',
 ]
 
 MIDDLEWARE = [
@@ -153,3 +176,36 @@ MAILERS = {
     },
 }
 DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'noreply@trailmates.local')
+
+
+# --- Django REST Framework -------------------------------------------------
+
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': [
+        'rest_framework.authentication.SessionAuthentication',
+    ],
+    'DEFAULT_PERMISSION_CLASSES': [
+        'rest_framework.permissions.IsAuthenticatedOrReadOnly',
+    ],
+    'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
+    'PAGE_SIZE': 10,
+}
+
+
+# --- Celery (асинхронни задачи) --------------------------------------------
+# Ако няма CELERY_BROKER_URL (няма Redis), задачите се изпълняват веднага,
+# в същия процес, за да работи проектът без допълнителни настройки.
+
+CELERY_BROKER_URL = os.environ.get('CELERY_BROKER_URL') or None
+
+if CELERY_BROKER_URL is None or 'test' in sys.argv:
+    CELERY_TASK_ALWAYS_EAGER = True
+CELERY_TIMEZONE = TIME_ZONE
+
+# Периодична задача: всеки ден в 18:00 се пращат напомняния за утрешните преходи
+CELERY_BEAT_SCHEDULE = {
+    'send-hike-reminders': {
+        'task': 'hikes.tasks.send_hike_reminders',
+        'schedule': crontab(hour=18, minute=0),
+    },
+}

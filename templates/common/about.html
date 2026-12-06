@@ -16,6 +16,13 @@
                 <li><strong>Write reviews</strong> – rate the trails you have walked.</li>
             </ul>
 
+            <h2 class="h5 mt-4">For developers</h2>
+            <p>
+                The trails and the upcoming hikes are also available as JSON through a small REST API:
+                <a href="{% url 'api-trail-list' %}">/api/trails/</a> and
+                <a href="{% url 'api-hike-list' %}">/api/hikes/</a>.
+            </p>
+
             <a href="{% url 'trail-list' %}" class="btn btn-success">Browse trails</a>
             <a href="{% url 'hike-list' %}" class="btn btn-outline-success">See the hikes</a>
         </div>

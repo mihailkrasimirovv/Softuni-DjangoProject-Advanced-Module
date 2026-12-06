@@ -10,6 +10,7 @@ from django.views.generic import CreateView, DeleteView, DetailView, TemplateVie
 
 from accounts.forms import LoginForm, ProfileEditForm, RegisterForm
 from accounts.models import AppUser
+from accounts.tasks import send_welcome_email
 
 
 class RegisterView(CreateView):
@@ -23,6 +24,7 @@ class RegisterView(CreateView):
         response = super().form_valid(form)
 
         login(self.request, self.object)
+        send_welcome_email.delay(self.object.pk)  # асинхронна задача
         messages.success(self.request, 'Welcome! Your account was created.')
 
         return response

@@ -1,0 +1,68 @@
+# Render Blueprint: creates the web service, the PostgreSQL database and the Redis
+# (Key Value) instance with one click - see the "Deployment" section in README.md.
+
+databases:
+  - name: trailmates-db
+    plan: free
+    databaseName: trailmates
+    user: trailmates
+
+services:
+  - type: keyvalue
+    name: trailmates-redis
+    plan: free
+    ipAllowList: []  # reachable only from the other services in this account
+
+  - type: web
+    name: trailmates
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput
+    # The free plan has no separate background worker, so the Celery worker
+    # (with the beat scheduler) runs next to the web server in the same service.
+    startCommand: >-
+      python manage.py migrate --noinput &&
+      (python manage.py createsuperuser --noinput || true) &&
+      (celery -A trailmates worker --beat --pool=solo --loglevel=info &
+      gunicorn trailmates.wsgi --bind 0.0.0.0:$PORT)
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.5
+      - key: DEBUG
+        value: "False"
+      - key: USE_HTTPS
+        value: "True"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DB_NAME
+        fromDatabase:
+          name: trailmates-db
+          property: database
+      - key: DB_USER
+        fromDatabase:
+          name: trailmates-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: trailmates-db
+          property: password
+      - key: DB_HOST
+        fromDatabase:
+          name: trailmates-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: trailmates-db
+          property: port
+      - key: CELERY_BROKER_URL
+        fromService:
+          type: keyvalue
+          name: trailmates-redis
+          property: connectionString
+      # The first administrator (created on the first start)
+      - key: DJANGO_SUPERUSER_USERNAME
+        value: admin
+      - key: DJANGO_SUPERUSER_EMAIL
+        value: admin@trailmates.local
+      - key: DJANGO_SUPERUSER_PASSWORD
+        sync: false  # Render asks for the value when the Blueprint is created

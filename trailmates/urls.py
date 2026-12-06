@@ -12,6 +12,7 @@ urlpatterns = [
     path('trails/', include('trails.urls')),
     path('hikes/', include('hikes.urls')),
     path('reviews/', include('reviews.urls')),
+    path('api/', include('api.urls')),
 
     # Качените файлове (снимки) се сервират от папката media
     re_path(r'^media/(?P<path>.*)$', serve, {'document_root': settings.MEDIA_ROOT}),

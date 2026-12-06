@@ -9,6 +9,7 @@ from django.views.generic import CreateView, DeleteView, DetailView, ListView, U
 
 from hikes.forms import HikeEditForm, HikeForm
 from hikes.models import Hike
+from hikes.tasks import notify_organizer
 
 
 class HikeListView(ListView):
@@ -126,6 +127,7 @@ class HikeJoinView(LoginRequiredMixin, View):
             messages.error(request, 'Sorry, this hike is full.')
         else:
             hike.participants.add(request.user)
+            notify_organizer.delay(hike.pk, request.user.pk)  # асинхронна задача
             messages.success(request, 'You joined the hike.')
 
         return redirect(hike)
