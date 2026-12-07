@@ -4,17 +4,51 @@ A small community site for hikers, built with Django and Django REST Framework.
 Visitors can browse hiking trails and planned group hikes. Registered members can add
 trails, plan hikes, join other people's hikes and write reviews.
 
-## Status
+**Live site:** https://trailmates-5smm.onrender.com  
+(free hosting – the first request after a pause can take up to a minute)
 
-Ready so far:
+## Features
 
-- project setup, home and about pages, custom user model
-- registration, login, logout, profiles and user groups
-- trails with search, filters and sorting
-- group hikes with joining and leaving
-- trail reviews and ratings
-- REST API and background tasks (Celery)
-- deployment configuration for Render (`render.yaml`)
+- **Public section** – home page, trail list with search / filters / sorting, trail details,
+  explore by region or tag, hike list and hike details, about page, REST API (read only).
+- **Private section** – personal page, profile (view / edit / delete), adding and managing
+  trails, hikes and reviews, joining and leaving hikes.
+- **Registration, login and logout** with a custom user model (`accounts.AppUser`).
+- **Two user groups**, created automatically after `migrate`:
+  - `Moderators` – may edit and delete any trail, hike and review;
+  - `Content Editors` – may manage regions and tags in the admin site.
+- **Full CRUD** for trails, hikes and reviews, each manageable by its owner,
+  with a confirmation page before every delete.
+- **REST API** (`/api/trails/`, `/api/trails/<id>/`, `/api/hikes/`).
+- **Asynchronous tasks** with Celery – welcome email, notification to the hike organizer,
+  and a daily scheduled reminder for tomorrow's hikes.
+- **Custom error pages** – 403, 404 and 500.
+- **52 automated tests.**
+
+## Project structure
+
+| Folder        | Responsibility                                                              |
+|---------------|-----------------------------------------------------------------------------|
+| `trailmates/` | Project settings, main URLs, Celery configuration                           |
+| `common/`     | Home and about pages, shared validators, form mixin, template tags, filters |
+| `accounts/`   | Custom user model, registration, login, profile, user groups, welcome email |
+| `trails/`     | `Region`, `Tag` and `Trail` models, trail pages, filter form                |
+| `hikes/`      | `Hike` model, hike pages, join / leave, email tasks                         |
+| `reviews/`    | `Review` model and review pages                                             |
+| `api/`        | Serializers, permissions and API views (Django REST Framework)              |
+| `templates/`  | All HTML templates (`base.html`, `partials/`, one folder per app)           |
+| `static/`     | CSS and images                                                              |
+
+### Database models
+
+| Model     | Relationships                                                                    |
+|-----------|----------------------------------------------------------------------------------|
+| `AppUser` | extends Django's `AbstractUser` (adds `city`, `bio`, `avatar`, unique `email`)   |
+| `Region`  | –                                                                                |
+| `Tag`     | –                                                                                |
+| `Trail`   | many-to-one: `region`, `owner`; many-to-many: `tags`                             |
+| `Hike`    | many-to-one: `trail`, `organizer`; many-to-many: `participants`                  |
+| `Review`  | many-to-one: `trail`, `author`; one review per user per trail                    |
 
 ## Setup
 
@@ -54,7 +88,7 @@ prints emails in the console and runs the Celery tasks immediately.
 |-----------------------|--------------------------------------------|
 | Django                | the web framework                          |
 | djangorestframework   | the REST API                               |
-| celery, redis         | asynchronous and scheduled tasks           |
+| celery, redis, packaging | asynchronous and scheduled tasks        |
 | python-dotenv         | reading the `.env` file                    |
 | pillow                | image uploads                              |
 | whitenoise            | serving static files                       |
@@ -138,6 +172,12 @@ Example body for `POST /api/trails/`:
 }
 ```
 
+## Tests
+
+```bash
+python manage.py test
+```
+
 ## Security
 
 - All forms use CSRF tokens; logout, join and leave work only with `POST`.
@@ -147,17 +187,41 @@ Example body for `POST /api/trails/`:
   pages have no id in the URL, so another user's profile cannot be targeted.
 - Secrets are read from environment variables; `.env` is not committed.
 - Uploaded images are limited to 2 MB.
+- With `USE_HTTPS=True` (the deployed site) cookies are sent only over HTTPS, HTTP requests
+  are redirected to HTTPS and HSTS is enabled.
 
 ## Deployment
 
 The project is prepared for [Render](https://render.com). The included
-[`render.yaml`](render.yaml) Blueprint creates a web service (with a Celery worker and the
-beat scheduler running next to it), a PostgreSQL database and a Redis (Key Value) instance.
+[`render.yaml`](render.yaml) Blueprint creates everything that is needed:
 
-1. In the Render dashboard choose **New → Blueprint** and select the repository.
-2. Enter a value for `DJANGO_SUPERUSER_PASSWORD` when asked – this is the password of the
-   first administrator (username `admin`).
-3. Click **Apply** and wait for the first deploy to finish.
+- a **web service** (gunicorn + WhiteNoise) with a Celery worker and the beat scheduler
+  running next to it;
+- a **PostgreSQL** database;
+- a **Redis** (Key Value) instance used as the Celery broker.
 
-The Blueprint sets all environment variables. With `USE_HTTPS=True` cookies are sent only
-over HTTPS, HTTP requests are redirected to HTTPS and HSTS is enabled.
+Steps:
+
+1. Push the project to GitHub.
+2. In the Render dashboard choose **New → Blueprint** and select the repository.
+3. Enter a value for `DJANGO_SUPERUSER_PASSWORD` when asked – this is the password of the
+   first administrator (username `trailadmin`).
+4. Click **Apply** and wait for the first deploy to finish.
+5. Open `/admin/`, log in as `trailadmin` and add users to the `Moderators` and
+   `Content Editors` groups.
+
+The Blueprint sets all environment variables: `DEBUG=False`, `USE_HTTPS=True`, a generated
+`SECRET_KEY`, the `DB_*` variables and `CELERY_BROKER_URL`. The host name of the site is
+read from `RENDER_EXTERNAL_HOSTNAME`, which Render provides automatically.
+
+On another platform (Railway, Heroku...) use the [`Procfile`](Procfile) and set the same
+variables by hand, together with `ALLOWED_HOSTS` and `CSRF_TRUSTED_ORIGINS`.
+
+Notes:
+
+- Static files are served by WhiteNoise.
+- Uploaded files are stored in the `media/` folder. On a plan without a persistent disk
+  they are lost on every redeploy.
+- Emails are printed in the service logs (console backend). Set `EMAIL_BACKEND` to use a
+  real mail server.
+- The custom 404 / 403 / 500 pages are shown only when `DEBUG=False`.

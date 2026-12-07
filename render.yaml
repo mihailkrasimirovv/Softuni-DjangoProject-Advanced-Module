@@ -62,8 +62,8 @@ services:
           property: connectionString
       # The first administrator (created on the first start)
       - key: DJANGO_SUPERUSER_USERNAME
-        value: admin
+        value: trailadmin
       - key: DJANGO_SUPERUSER_EMAIL
-        value: admin@trailmates.local
+        value: trailadmin@trailmates.local
       - key: DJANGO_SUPERUSER_PASSWORD
         sync: false  # Render asks for the value when the Blueprint is created
